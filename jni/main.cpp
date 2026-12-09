@@ -5,7 +5,7 @@
 #include <string.h>
 #include <math.h>
 
-MYMOD(net.johnjuan.onehitonekill, OneHitOneKill, 1.0, JohnJuan)
+MYMOD(net.johnjuan.onehitonekill, OneHitOneKill, 1.1, JohnJuan)
 
 struct CVector { float x, y, z; };
 
@@ -28,10 +28,17 @@ static inline void KillInstant(void* p) {
 static inline CVector Speed(void* e) { return *(CVector*)((uint8_t*)e + 0x44); }
 
 static void LoadOrCreateINI() {
-    const char* path = "/sdcard/Android/data/com.rockstargames.gtasa/files/OneHitOneKill.ini";
-    FILE* f = fopen(path, "r");
+    const char* paths[] = {
+        "/sdcard/Android_unprotected/data/com.rockstargames.gtasa/configs/OneHitOneKill.ini",
+        "/sdcard/Android/data/com.rockstargames.gtasa/configs/OneHitOneKill.ini"
+    };
+    FILE* f = nullptr;
+    for(const char* p : paths) {
+        f = fopen(p, "r");
+        if(f) break;
+    }
     if(!f) {
-        f = fopen(path, "w");
+        f = fopen(paths[0], "w");
         if(f) {
             fprintf(f, "[Settings]\n; 0 = So o CJ morre com 1 hit | 1 = NPCs tambem morrem com 1 hit\nAffectNPCs=0\n");
             fclose(f);
